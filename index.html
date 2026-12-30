@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>TempoLab</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="TempoLab"><meta name="theme-color" content="#73ebf4">
+<meta name="claude:search" content="TempoLab is a private running log. It has a home screen, a colour-coded weekly training plan where each day can be recorded, race results and fuelling targets.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#6c6c70;--line:#d6d6da;--tint:#00747f;--on:#fff;--Base:#d9ead3;--Build:#cfe2f3;--Peak:#d9d2e9;--Taper:#ead1dc;--g:#5a9e4b;--b:#3b7dd8;--p:#7d62c3;--k:#c45c85}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--Base:#2d4a26;--Build:#1f4266;--Peak:#413266;--Taper:#5e2c43;--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#98989f;--line:#38383a;--tint:#4fd3de;--on:#000;--g:#6fbf73;--b:#5b9bea;--p:#9f86e0;--k:#e07ba3}}
+:root[data-theme=dark]{color-scheme:dark;--Base:#2d4a26;--Build:#1f4266;--Peak:#413266;--Taper:#5e2c43;--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#98989f;--line:#38383a;--tint:#4fd3de;--on:#000;--g:#6fbf73;--b:#5b9bea;--p:#9f86e0;--k:#e07ba3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/22px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:460px;margin:auto;padding:0 16px 110px}
+header{padding:24px 0 8px}h1{margin:0;font-size:34px;line-height:41px;font-weight:700}header div,p{color:var(--mute);font-size:15px;line-height:20px}
+h2{font-size:22px;line-height:28px;margin:24px 0 8px}
+button,input{font:inherit;color:var(--ink)}button{cursor:pointer}
+.list{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 16px;background:var(--card);border:0;border-bottom:.5px solid var(--line);text-align:left}
+.row:last-child{border:0}.row>i{width:10px;height:10px;border-radius:5px;flex:none}
+.row span{flex:1;min-width:0}.row b{font-weight:600}.row small{display:block;color:var(--mute);font-size:13px;line-height:18px}
+.row em{font-style:normal;color:var(--mute);white-space:nowrap}.row em.done{color:var(--tint);font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:8px 0;scrollbar-width:none}.chips button{border:0;background:var(--card);border-radius:18px;padding:7px 14px;font-size:15px;white-space:nowrap}.chips .on,.btn{background:var(--tint);color:var(--on);font-weight:600}
+.box{background:var(--card);border-radius:12px;padding:16px;margin:12px 0;overflow-x:auto}.box small{color:var(--mute);font-size:13px}
+.add{display:flex;gap:8px;margin-top:12px}.btn{border:0;border-radius:10px;padding:11px 16px}
+table{font-size:15px}td{padding:4px 10px 4px 0;vertical-align:top}
+dialog{width:min(92vw,380px);border:0;border-radius:14px;background:var(--card);color:var(--ink)}dialog label{display:block;margin:10px 0;font-size:15px}dialog input{display:block;width:100%;border:0;background:var(--bg);border-radius:10px;padding:11px;font-size:17px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:.5px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:115px;border:0;background:none;color:var(--mute);font-size:10px;line-height:13px;font-weight:500}
+nav svg{display:block;margin:0 auto 3px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav .on{color:var(--tint)}
+.chips button{background:var(--c,var(--card));border:2px solid transparent}.chips .on{background:var(--c,var(--tint));color:var(--ink);border-color:var(--ink);font-weight:700}
+.card{display:flex;gap:12px;align-items:center;width:100%;background:var(--card);border:0;border-radius:12px;padding:16px;margin:12px 0;text-align:left}.card span{flex:1}.card small{display:block;color:var(--mute);font-size:15px}
+.fin{border:2px solid var(--tint);background:color-mix(in srgb,var(--tint) 14%,transparent);border-radius:10px;padding:8px 12px;text-align:center;font-size:13px;line-height:18px;flex:none}.fin b{display:block;font-size:20px;line-height:25px}
+button.fin{width:100%;margin:8px 0}
+select,textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:10px;padding:11px}
+dialog{max-height:85vh;overflow:auto}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.plain{border:0;border-radius:10px;padding:11px 16px;background:var(--bg)}.wide{width:100%;margin-top:12px}
+details{background:var(--card);border-radius:12px;margin:12px 0;padding:0 16px}summary{font-weight:600;padding:16px 0;cursor:pointer}
+.line{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:.5px solid var(--line);font-size:15px}.line b{text-align:right;font-weight:600}
+.one{white-space:nowrap;overflow:hidden}
+.pick{position:relative;display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:8px 0}.pick span{flex:1}.pick b,.pick small{display:block}.pick small{color:var(--mute);font-size:15px}.pick select{position:absolute;inset:0;width:100%;opacity:0}
+.stat{margin:10px 0}.stat b{display:block;font-size:20px;line-height:26px}.stat span{color:var(--mute);font-size:15px}
+.graph{background:var(--card);border-radius:12px;padding:16px;margin:8px 0}.graph strong{display:block;font-size:28px;line-height:34px}.graph small{color:var(--mute);font-size:13px}.graph svg{display:block;width:100%;margin-top:8px}.graph text{fill:var(--mute);font-size:11px}
+hr{border:0;border-top:1px solid var(--mute);margin:28px 0 0}h3{font-size:15px;color:var(--mute);margin:14px 0 -4px}
+.hero{background:linear-gradient(145deg,#73ebf4,#cfe2f3 55%,#d9d2e9);color:#10282c;border-radius:20px;padding:20px;margin:16px 0}
+.count{display:flex;align-items:baseline;gap:10px}.count strong{font-size:64px;line-height:68px;font-weight:800;letter-spacing:-1px}.count span{font-size:20px;font-weight:600}
+.name{font-size:22px;line-height:28px;font-weight:700;margin:4px 0 8px}.pill{display:inline-block;background:#10282c;color:#fff;border-radius:20px;padding:3px 14px;font-size:15px;font-weight:600}
+.wk{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.65);border-radius:14px;padding:14px;margin-top:16px}.wk small,.wk b,.wk span{display:block}.wk small{font-size:13px}.wk b{font-size:20px;line-height:26px}
+.ring{width:76px;height:76px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#fff 72%,transparent 74%),conic-gradient(#00747f calc(var(--v)*1%),#c4dde0 0)}.ring b{font-size:17px!important}
+.wk small{font-size:20px;line-height:26px;font-weight:700}.wk b,.wk span{font-size:15px;line-height:22px;font-weight:400}
+.today{background:rgba(255,255,255,.65);border-radius:14px;padding:14px 14px 4px;margin-top:10px}.today>b{font-size:20px}.today .row{background:none;color:#10282c;padding:6px 0;min-height:44px}.today .row small,.today .row em{color:#10282c}
+</style></head><body>
+<div class="wrap" id="v"></div><nav id="n"></nav><dialog id="m"></dialog>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import{initializeFirestore,persistentLocalCache,doc,onSnapshot,setDoc}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+const fb=initializeApp({apiKey:"AIzaSyAL-T3d6_q1wsJ5Y6hAE0qBdNb73PWKBag",authDomain:"tempolab-ec065.firebaseapp.com",projectId:"tempolab-ec065",storageBucket:"tempolab-ec065.firebasestorage.app",messagingSenderId:"90650950901",appId:"1:90650950901:web:6baa89a2ba8a6dabd419bc"});
+const auth=getAuth(fb),db=initializeFirestore(fb,{localCache:persistentLocalCache()});
+let S={plans:[],log:{},fuel:[]},ref=null,stop=null;
+const save=()=>{if(ref)setDoc(ref,{json:JSON.stringify(S)}).catch(e=>alert('Not saved: '+e.code))};
+const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+const at=s=>new Date(s+'T00:00'),today=iso(new Date()),nice=s=>at(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r1=x=>Math.round(x*10)/10,$=s=>document.querySelector(s);
+const next=()=>[...S.plans].sort((a,b)=>a.date.localeCompare(b.date)).find(p=>p.date>=today)||S.plans[0];
+const nowWeek=p=>{const i=p.weeks.findIndex(w=>w.days[6].date>=today);return i<0?p.weeks.length-1:i};
+let tab='home',P,W=0,open={0:1},back=false;
+const entry=(p,d)=>({km:d.km,note:d.note,time:'',done:!!d.done,...S.log[p.id+d.date]});
+const total=(p,w)=>r1(w.days.reduce((a,d)=>{const e=entry(p,d);return a+(e.done?+e.km||0:0)},0));
+const label=w=>w.label??w.phase??'';
+const stats=(p,w)=>`<div class="stat"><b>Target: ${w.target?w.target+' km':'not set'}</b><span>${total(p,w)} km done</span></div>`;
+let pt=11;
+function weeks(){const m={};S.plans.forEach(p=>p.weeks.forEach(w=>w.days.forEach(d=>{const e=entry(p,d);if(e.done)m[d.date]=Math.max(m[d.date]||0,+e.km||0)})));
+ const mon=at(today);mon.setDate(mon.getDate()-(mon.getDay()+6)%7-77);
+ return Array.from({length:12},(_,i)=>{const s=new Date(mon);s.setDate(s.getDate()+7*i);let km=0;for(let j=0;j<7;j++){const d=new Date(s);d.setDate(d.getDate()+j);km+=m[iso(d)]||0}return{s,km:r1(km)}})}
+function graph(){const a=weeks(),top=Math.ceil(Math.max(40,...a.map(x=>x.km))/40)*40,X=i=>8+i*26,Y=k=>110-k/top*100,line=a.map((x,i)=>X(i)+','+Y(x.km)).join(' '),mo=d=>d.toLocaleDateString('en-GB',{month:'short'});
+ return `<div class="graph"><small>${pt==11?'This week':'Week of '+nice(iso(a[pt].s))}</small><strong>${a[pt].km} km</strong><small>Past 12 weeks</small>
+ <svg viewBox="0 0 336 128">${[0,top/2,top].map(k=>`<path d="M8 ${Y(k)}H294" stroke="var(--line)"/><text x="302" y="${Y(k)+4}">${k} km</text>`).join('')}
+ <polygon points="8,110 ${line} 294,110" fill="var(--tint)" opacity=".18"/><polyline points="${line}" fill="none" stroke="var(--tint)" stroke-width="2.5"/>
+ ${a.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.km)}" r="${i==pt?5.5:3.5}" fill="${i==pt?'var(--tint)':'var(--card)'}" stroke="var(--tint)" stroke-width="2"/><rect data-pt="${i}" x="${X(i)-13}" y="0" width="26" height="112" fill="transparent"/>${i&&mo(x.s)!=mo(a[i-1].s)?`<text x="${X(i)-8}" y="126">${mo(x.s)}</text>`:''}`).join('')}</svg></div>`}
+const head=(a,b)=>`<header><h1>${a}</h1><div>${b}</div></header>`;
+const row=(p,d)=>{const e=entry(p,d),sub=[e.note,e.time].filter(Boolean).map(esc).join(', ');return `<button class="row" data-day="${d.date}" data-p="${p.id}"><span><b>${nice(d.date)}</b>${sub?`<small>${sub}</small>`:''}</span><em class="${e.done?'done':''}">${e.done?'✓ ':''}${r1(+e.km||0)} km</em></button>`};
+function home(){const p=next(),i=nowWeek(p),w=p.weeks[i],d=w.days.find(d=>d.date==today),n=Math.round((at(p.date)-at(today))/864e5);
+ return '<div style="padding-top:18px;margin-bottom:-18px;color:var(--tint);font-weight:700">TempoLab</div>'+head('Summary','')+graph()+`<div class="hero"><div class="count"><strong>${n>0?n:n==0?'Today':'✓'}</strong><span>${n>0?(n==1?'day to go':'days to go'):n==0?'Race day':'Race done'}</span></div>
+<div class="one name">${esc(p.name)}</div><span class="pill">${esc(p.cat)}</span>
+<div class="wk"><div><small>Week ${i+1}</small><b>Target: ${w.target?w.target+' km':'not set'}</b><span>${total(p,w)} km done</span></div></div>${d?`<div class="today"><b>Today</b>${row(p,d)}</div>`:''}</div>`}
+function plan(){const w=P.weeks[W];
+ return (back?'<header><button class="plain" data-go="races">‹ Races</button></header>':'')+`<header><h1 class="one">Training plan (${P.weeks.length} weeks)</h1></header><label class="pick"><span><b>${esc(P.name)}</b><small>${esc(P.cat)}</small></span>⌄<select id="race" aria-label="Choose race">${S.plans.map(p=>`<option value="${p.id}" ${p==P?'selected':''}>${esc(p.name)} - ${esc(p.cat)}</option>`).join('')}</select></label>`+
+ (P.date<=today?`<button class="fin" data-finish="1">Finish time<b>${esc(P.finish||'Tap to add')}</b></button>`:'')+
+ `<div class="chips" id="wk">${P.weeks.map((x,i)=>`<button class="${i==W?'on':''}" data-week="${i}">Week ${i+1}</button>`).join('')}</div>
+ ${stats(P,w)} <div class="list">${w.days.map(d=>row(P,d)).join('')}</div><button class="btn wide" data-new="1">+ Add training plan</button>`}
+function races(){const card=p=>`<button class="card" data-race="${p.id}"><span><b>${esc(p.name)}</b><small>${nice(p.date)} ${p.date.slice(0,4)}</small><small>${esc(p.cat)}</small></span>${p.finish?`<div class="fin">Finish time<b>${esc(p.finish)}</b></div>`:''}</button>`;
+ const group=(title,list)=>{let y='';return `<h2>${title}</h2>`+(list.map(p=>{const n=p.date.slice(0,4),t=n==y?'':`<h3>${n}</h3>`;y=n;return t+card(p)}).join('')||'<p>None yet.</p>')};
+ const all=[...S.plans].sort((a,b)=>a.date.localeCompare(b.date));
+ return head('Races','Tap a race to see its plan')+group('Upcoming',all.filter(p=>p.date>=today))+'<hr>'+group('Done',all.filter(p=>p.date<today).reverse())}
+function fuelPage(){return head('Fuel','Tap a section to open it')+S.fuel.map((s,i)=>`<details data-i="${i}" ${open[i]?'open':''}><summary>${esc(s.t)}</summary>${s.x.split('\n').filter(Boolean).map(l=>{const k=l.indexOf(': ');return `<div class="line"><span>${esc(k<0?l:l.slice(0,k))}</span><b>${k<0?'':esc(l.slice(k+2))}</b></div>`}).join('')}<button class="plain wide" data-edit="${i}" style="margin-bottom:14px">Edit section</button></details>`).join('')+'<button class="btn wide" data-edit="-1">+ Add section</button>'}
+function draw(){
+ if(!P)return;
+ $('#v').innerHTML=({home,plan,races,fuel:fuelPage})[tab]()+(tab=='home'?'<button class="plain wide" data-out="1" style="background:var(--card)">Sign out</button>':'');
+ $('#n').innerHTML=[['home','Home','M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z'],['plan','Plan','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4'],['races','Races','M6 21V4h12l-3 4 3 4H6'],['fuel','Fuel','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z']].map(([k,l,d])=>`<button class="${k==tab?'on':''}" data-go="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join('');
+ document.querySelectorAll('.one').forEach(el=>{let s=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&s>12)el.style.fontSize=--s+'px'});
+ const c=$('#wk'),o=c&&c.querySelector('.on');if(o)c.scrollLeft+=o.getBoundingClientRect().left-c.getBoundingClientRect().left-c.clientWidth/3;
+}
+const field=(k,l,v,x='')=>`<label>${l}<input name="${k}" value="${esc(v)}" ${x}></label>`;
+function dialog(title,body,buttons,on){const m=$('#m');m.innerHTML=`<form><h2>${esc(title)}</h2>${body}<div class="acts">${buttons.map(([k,l,c])=>`<button class="${c||'plain'}" value="${k}">${l}</button>`).join('')}<button class="plain" value="x" formnovalidate>Cancel</button></div></form>`;
+ const f=m.firstChild;f.onsubmit=e=>{e.preventDefault();const b=e.submitter,k=b?b.value:'save';
+  if(k=='del'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+  if(k!='x'){on(k,Object.fromEntries(new FormData(f)));save()}m.close();draw()};m.showModal();return f}
+function dayBox(p,d){const e=entry(p,d);dialog(nice(d.date),field('km','Distance (km)',e.km,'type="number" step="0.01" min="0"')+field('time','Time taken',e.time)+field('note','Notes',e.note),[['save','Save','btn'],['done',e.done?'Not done':'✓ Done','btn']],(k,v)=>S.log[p.id+d.date]={...v,done:k=='done'?!e.done:e.done})}
+function newPlan(){const f=dialog('New training plan',field('name','Event name','','required')+field('cat','Category (for example 21 km)','','required')+field('date','Race date','','type="date" required')+field('n','Number of weeks',8,'type="number" min="1" max="30" required'),[['save','Save','btn']],(k,v)=>{
+  const end=at(v.date);end.setDate(end.getDate()-(end.getDay()+6)%7-7*(v.n-1));
+  const weeks=Array.from({length:+v.n},(_,i)=>({label:'',target:0,days:Array.from({length:7},(_,j)=>{const d=new Date(end);d.setDate(d.getDate()+i*7+j);return{date:iso(d),km:0,note:iso(d)==v.date?'Race Day':''}})}));
+  P={id:'n'+Date.now(),name:v.name,cat:v.cat,date:v.date,weeks,finish:''};S.plans.push(P);W=nowWeek(P);back=false});
+}
+function fuelBox(i){const s=S.fuel[i]||{t:'',x:''};dialog(i<0?'New section':'Edit section',field('t','Title',s.t,'required')+`<label>One item per line, like Banana: 25 g<textarea name="x" rows="8">${esc(s.x)}</textarea></label>`,[['save','Save','btn'],...(i<0?[]:[['del','Delete']])],(k,v)=>{if(k=='del'){S.fuel.splice(i,1);open={}}else if(i<0){open[S.fuel.length]=1;S.fuel.push(v)}else S.fuel[i]=v})}
+document.addEventListener('toggle',e=>{if(e.target.dataset.i!=null)open[e.target.dataset.i]=e.target.open},true);
+document.onchange=e=>{const t=e.target;if(t.id=='race'){P=S.plans.find(p=>p.id==t.value);W=nowWeek(P);draw()}if(t.id=='lb'){P.weeks[W].label=t.value.trim();save()}};
+$('#v').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.pt;if(i!=null){pt=+i;draw()}});
+document.onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('dialog'))return;const a=b.dataset;
+ if(a.go){tab=a.go;back=false;if(tab=='plan'){P=next();W=nowWeek(P)}draw();scrollTo(0,0)}
+ if(a.week){W=+a.week;draw()}
+ if(a.race){P=S.plans.find(p=>p.id==a.race);W=nowWeek(P);tab='plan';back=true;draw();scrollTo(0,0)}
+ if(a.day){const p=S.plans.find(p=>p.id==a.p);dayBox(p,p.weeks.flatMap(w=>w.days).find(d=>d.date==a.day))}
+ if(a.finish)dialog('Finish time',field('t','Hours:minutes',P.finish),[['save','Save','btn']],(k,v)=>P.finish=v.t);
+ if(a.new)newPlan();
+ if(a.edit)fuelBox(+a.edit)};
+const gate=(title,text,extra='')=>{P=null;$('#n').innerHTML='';$('#v').innerHTML=head(title,text)+extra};
+const out='<button class="plain wide" data-out="1" style="background:var(--card)">Sign out</button>';
+function load(data){S=data;const old=P&&P.id;P=S.plans.find(p=>p.id==old)||next();if(!old)W=nowWeek(P);W=Math.min(W,P.weeks.length-1);draw()}
+onAuthStateChanged(auth,user=>{if(stop)stop();stop=ref=P=null;
+ if(!user)return gate('TempoLab','Your private running log','<button class="btn wide" data-in="1">Sign in with Google</button>');
+ ref=doc(db,'users',user.uid,'app','state');gate('TempoLab','Loading…',out);
+ stop=onSnapshot(ref,{includeMetadataChanges:true},s=>{
+  if(s.metadata.hasPendingWrites&&P)return;
+  if(s.exists()){const j=s.data().json;if(!P||j!=JSON.stringify(S))load(JSON.parse(j))}
+  else if(s.metadata.fromCache)gate('TempoLab','Connect to the internet for your first visit.',out);
+  else gate('Welcome','Choose your TempoLab data file to bring in your plan.','<div class="box"><input type="file" id="imp" accept=".json,application/json"></div>'+out)
+ },e=>gate('No access',esc(user.email)+' is not allowed. Check the email in your Firebase rules. ('+esc(e.code)+')',out))});
+document.addEventListener('change',async e=>{if(e.target.id!='imp')return;try{const d=JSON.parse(await e.target.files[0].text());if(!d.plans.length||!d.log||!d.fuel)throw 0;load(d);save()}catch(x){alert('That is not your TempoLab data file.')}});
+document.addEventListener('click',e=>{const a=(e.target.closest('button')||{}).dataset||{};
+ if(a.in)signInWithPopup(auth,new GoogleAuthProvider()).catch(x=>alert('Sign-in did not finish: '+x.code));
+ if(a.out)signOut(auth)});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
