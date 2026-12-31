@@ -64,6 +64,8 @@ h1{font-size:24px;line-height:30px}h2{font-size:18px;line-height:24px;margin:18p
 .ov{padding:9px 14px}.ov em{font-size:13px}
 details.f summary{padding:14px 0}details.f .line{padding:10px 0}.line,table{font-size:13px}
 .btn,.plain{padding:10px 14px}dialog label,select{font-size:14px}dialog input,textarea{font-size:16px}
+dialog.alert{width:min(78vw,290px);padding:0;text-align:center}dialog.alert::backdrop{background:rgba(0,0,0,.55)}.alert h2{margin:18px 16px 6px;font-size:17px}.alert p{margin:0 16px 16px;color:var(--ink)}
+.alert form{display:flex;border-top:.5px solid var(--line)}.alert button{flex:1;border:0;background:none;padding:12px;font-size:17px;color:#0a84ff}.alert button+button{border-left:.5px solid var(--line)}.alert .red{color:#ff453a}
 </style></head><body>
 <div class="wrap" id="v"></div><nav id="n"></nav><dialog id="m"></dialog>
 <script type="module">
@@ -150,7 +152,10 @@ document.onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('dialog
  if(a.week){W=+a.week;view='week';draw()}
  if(a.view){view=a.view;draw()}
  if(a.cat){cat=a.cat;draw()}
- if(a.del){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete '+P.name}else{S.plans=S.plans.filter(p=>p!=P);P=next();W=nowWeek(P);back=false;save();draw()}}
+ if(a.del){const c=document.createElement('dialog'),id=P.id;c.className='alert';
+  c.innerHTML=`<h2>Delete Plan</h2><p>Are you sure you want to permanently delete ${esc(P.name)}? This also removes the runs recorded in it, on all your devices.</p><form method="dialog"><button value="no" autofocus>Cancel</button><button value="yes" class="red">Delete</button></form>`;
+  c.onclose=()=>{if(c.returnValue=='yes'){S.plans=S.plans.filter(p=>p.id!=id);P=next();W=nowWeek(P);back=false;save();draw()}c.remove()};
+  document.body.append(c);c.showModal()}
  if(a.bk){const f=new File([JSON.stringify(S)],'tempolab-backup.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}}
  if(a.race){P=S.plans.find(p=>p.id==a.race);W=nowWeek(P);tab='plan';back=true;draw();scrollTo(0,0)}
  if(a.day){const p=S.plans.find(p=>p.id==a.p);dayBox(p,p.weeks.flatMap(w=>w.days).find(d=>d.date==a.day))}
