@@ -52,6 +52,18 @@ hr{border:0;border-top:1px solid var(--mute);margin:28px 0 0}h3{font-size:15px;c
 details.f{border-left:6px solid var(--Peak)}details.Nutrition{border-left-color:var(--g)}details.Hydration{border-left-color:var(--b)}details.f summary{padding:18px 0}details.f .line{padding:14px 0;align-items:center}details.f .line b{color:var(--tint)}
 .edit{border:0;background:none;color:var(--tint);font-weight:600;padding:12px 0 16px}
 .card2{display:block;background:var(--card);text-align:center}.danger{color:#e5484d;background:var(--card)}
+body{font-size:15px;line-height:20px}
+h1{font-size:24px;line-height:30px}h2{font-size:18px;line-height:24px;margin:18px 0 8px}h3,header div,p{font-size:13px;line-height:18px}header{padding-top:16px}
+.row{min-height:50px;padding:8px 14px}.row small,.ov small,.card small,.box small{font-size:12px;line-height:16px}.card{padding:12px 14px}
+.chips button{font-size:13px;padding:6px 12px}.seg button{font-size:13px;padding:6px}.pick{padding:9px 14px}.pick small{font-size:13px}
+.stat b{font-size:17px;line-height:22px}.stat span{font-size:13px}
+.graph strong{font-size:22px;line-height:28px}.graph small{font-size:12px}
+.fin{font-size:11px;line-height:15px}.fin b{font-size:16px;line-height:20px}
+.hero{padding:16px}.count strong{font-size:44px;line-height:48px}.count span{font-size:15px}.name{font-size:18px;line-height:23px}.pill{font-size:13px}
+.wk{padding:12px;margin-top:12px}.wk small,.today>b{font-size:16px;line-height:22px}.wk b,.wk span{font-size:13px;line-height:19px}
+.ov{padding:9px 14px}.ov em{font-size:13px}
+details.f summary{padding:14px 0}details.f .line{padding:10px 0}.line,table{font-size:13px}
+.btn,.plain{padding:10px 14px}dialog label,select{font-size:14px}dialog input,textarea{font-size:16px}
 </style></head><body>
 <div class="wrap" id="v"></div><nav id="n"></nav><dialog id="m"></dialog>
 <script type="module">
@@ -91,18 +103,19 @@ function home(){const p=next(),i=nowWeek(p),w=p.weeks[i],d=w.days.find(d=>d.date
  return '<div style="padding-top:18px;margin-bottom:-18px;color:var(--tint);font-weight:700">TempoLab</div>'+head('Summary','')+graph()+`<div class="hero"><div class="count"><strong>${n>0?n:n==0?'Today':'✓'}</strong><span>${n>0?(n==1?'day to go':'days to go'):n==0?'Race day':'Race done'}</span></div>
 <div class="one name">${esc(p.name)}</div><span class="pill">${esc(p.cat)}</span>
 <div class="wk"><div><small>Week ${i+1}</small><b>Planned: ${planTotal(p,w)} km</b><span>${total(p,w)} km done</span></div></div>${d?`<div class="today"><b>Today</b>${row(p,d)}</div>`:''}</div>`}
+const dm=s=>{const d=at(s);return d.getDate()+'/'+(d.getMonth()+1)};
 function overview(){const t=P.weeks.map(w=>planTotal(P,w)),max=Math.max(1,...t);
- return `<div class="list">${P.weeks.map((w,i)=>{const c=i&&t[i-1]?Math.round((t[i]-t[i-1])/t[i-1]*100):null;return `<button class="ov" data-week="${i}"><span><b>Week ${i+1}</b><small>${nice(w.days[0].date)}</small></span><span class="km"><b>${t[i]} km</b><small>${total(P,w)} done</small></span><em class="${c>10?'hi':''}">${c==null?'–':(c>0?'▲ ':c<0?'▼ ':'')+Math.abs(c)+'%'}</em><i style="width:${t[i]/max*100}%"></i></button>`}).join('')}</div><p>▲ more than the week before, ▼ deload. Orange means an increase over 10%. Race day is not counted.</p>`}
+ return `<div class="list">${P.weeks.map((w,i)=>{const c=i&&t[i-1]?Math.round((t[i]-t[i-1])/t[i-1]*100):null;return `<button class="ov" data-week="${i}"><span><b>Week ${i+1}</b><small>(${dm(w.days[0].date)} - ${dm(w.days[6].date)})</small></span><span class="km"><b>${t[i]} km</b></span><em class="${c>10?'hi':''}">${c==null?'–':(c>0?'▲ ':c<0?'▼ ':'')+Math.abs(c)+'%'}</em><i style="width:${t[i]/max*100}%"></i></button>`}).join('')}</div><p>▲ more than the week before, ▼ deload. Orange means an increase over 10%. Race day is not counted.</p>`}
 function plan(){const w=P.weeks[W];
  return (back?'<header><button class="plain" data-go="races">‹ Races</button></header>':'')+`<header><h1 class="one">Training plan (${P.weeks.length} weeks)</h1></header><label class="pick"><span><b>${esc(P.name)}</b><small>${esc(P.cat)}</small></span>⌄<select id="race" aria-label="Choose race">${S.plans.map(p=>`<option value="${p.id}" ${p==P?'selected':''}>${esc(p.name)} - ${esc(p.cat)}</option>`).join('')}</select></label>`+
  (P.date<=today?`<button class="fin" data-finish="1">Finish time<b>${esc(P.finish||'Tap to add')}</b></button>`:'')+
  `<div class="seg">${[['week','By week'],['all','Summary']].map(([k,l])=>`<button class="${view==k?'on':''}" data-view="${k}">${l}</button>`).join('')}</div>`+
  (view=='all'?overview():`<div class="chips" id="wk">${P.weeks.map((x,i)=>`<button class="${i==W?'on':''}" data-week="${i}">Week ${i+1}</button>`).join('')}</div>${stats(P,w)}<div class="list">${w.days.map(d=>row(P,d)).join('')}</div>`)+
- `<button class="btn wide" data-new="1">+ Add training plan</button>`+(S.plans.length>1?'<button class="plain wide danger" data-del="1">Delete this plan</button>':'')}
+ ``+(S.plans.length>1?'<button class="plain wide danger" data-del="1">Delete this plan</button>':'')}
 function races(){const card=p=>`<button class="card" data-race="${p.id}"><span><b>${esc(p.name)}</b><small>${nice(p.date)} ${p.date.slice(0,4)}</small><small>${esc(p.cat)}</small></span>${p.finish?`<div class="fin">Finish time<b>${esc(p.finish)}</b></div>`:''}</button>`;
  const group=(title,list)=>{let y='';return `<h2>${title}</h2>`+(list.map(p=>{const n=p.date.slice(0,4),t=n==y?'':`<h3>${n}</h3>`;y=n;return t+card(p)}).join('')||'<p>None yet.</p>')};
  const all=[...S.plans].sort((a,b)=>a.date.localeCompare(b.date));
- return head('Races','Tap a race to see its plan')+group('Upcoming',all.filter(p=>p.date>=today))+'<hr>'+group('Done',all.filter(p=>p.date<today).reverse())}
+ return head('Races','Tap a race to see its plan')+'<button class="btn wide" data-new="1">+ Add Race Plan</button>'+group('Upcoming',all.filter(p=>p.date>=today))+'<hr>'+group('Done',all.filter(p=>p.date<today).reverse())}
 const CATS=['Targets','Nutrition','Hydration'];
 const catOf=s=>s.c||(/target/i.test(s.t)?'Targets':/hydrat|fluid|drink|calamansi|water/i.test(s.t)?'Hydration':'Nutrition');
 function fuelPage(){return head('Fuel','')+`<div class="chips">${['All',...CATS].map(c=>`<button class="${c==cat?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div>`+
@@ -122,12 +135,12 @@ function dialog(title,body,buttons,on){const m=$('#m');m.innerHTML=`<form><h2>${
   if(k=='del'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
   if(k!='x'){on(k,Object.fromEntries(new FormData(f)));save()}m.close();draw()};m.showModal();return f}
 function dayBox(p,d){const e=entry(p,d);dialog(nice(d.date),field('km','Distance (km)',e.km,'type="number" step="0.01" min="0"')+field('time','Time taken',e.time)+field('note','Notes',e.note),[['save','Save','btn'],['done',e.done?'Not done':'✓ Done','btn']],(k,v)=>{const done=k=='done'?!e.done:e.done,plan=!done&&!e.done&&k=='save'?+v.km||0:planned(p,d)||(done?+v.km||0:0);S.log[p.id+d.date]={...v,km:e.done&&!done?plan:v.km,plan,done}})}
-function newPlan(){dialog('New training plan',field('name','Event name','','required')+field('cat','Category (for example 21 km)','','required')+field('start','Training starts',today,'type="date" required')+field('date','Race date','','type="date" required'),[['save','Save','btn']],(k,v)=>{
+function newPlan(){dialog('New race plan',field('name','Event name','','required')+field('cat','Category (for example 21 km)','','required')+field('start','Training starts',today,'type="date" required')+field('date','Race date','','type="date" required'),[['save','Save','btn']],(k,v)=>{
   const s=at(v.start);s.setDate(s.getDate()-(s.getDay()+6)%7);
   const n=Math.floor(Math.round((at(v.date)-s)/864e5)/7)+1;
   if(v.date<v.start||n>52)return alert('The race date must be after the start date, within one year.');
   const weeks=Array.from({length:n},(_,i)=>({target:0,days:Array.from({length:7},(_,j)=>{const d=new Date(s);d.setDate(d.getDate()+i*7+j);return{date:iso(d),km:0,note:iso(d)==v.date?'Race Day':''}})}));
-  P={id:'n'+Date.now(),name:v.name,cat:/^[\d.]+$/.test(v.cat.trim())?v.cat.trim()+' km':v.cat,date:v.date,weeks,finish:''};S.plans.push(P);W=nowWeek(P);view='week';back=false})}
+  P={id:'n'+Date.now(),name:v.name,cat:/^[\d.]+$/.test(v.cat.trim())?v.cat.trim()+' km':v.cat,date:v.date,weeks,finish:''};S.plans.push(P);W=nowWeek(P);view='week';tab='plan';back=false})}
 function fuelBox(i){const s=S.fuel[i]||{t:'',x:''};dialog(i<0?'New section':'Edit section',field('t','Title',s.t,'required')+`<label>Category<select name="c">${CATS.map(c=>`<option ${c==catOf(s)?'selected':''}>${c}</option>`).join('')}</select></label>`+`<label>One item per line, like Banana: 25 g<textarea name="x" rows="8">${esc(s.x)}</textarea></label>`,[['save','Save','btn'],...(i<0?[]:[['del','Delete']])],(k,v)=>{if(k=='del'){S.fuel.splice(i,1);open={}}else if(i<0){open[S.fuel.length]=1;S.fuel.push(v)}else S.fuel[i]=v})}
 document.addEventListener('toggle',e=>{if(e.target.dataset.i!=null)open[e.target.dataset.i]=e.target.open},true);
 document.onchange=e=>{const t=e.target;if(t.id=='race'){P=S.plans.find(p=>p.id==t.value);W=nowWeek(P);draw()}if(t.id=='lb'){P.weeks[W].label=t.value.trim();save()}};
