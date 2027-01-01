@@ -86,7 +86,7 @@ let tab='home',P,W=0,open={0:1},back=false;
 const entry=(p,d)=>({km:d.km,note:d.note,time:'',done:!!d.done,...S.log[p.id+d.date]});
 const total=(p,w)=>r1(w.days.reduce((a,d)=>{const e=entry(p,d);return a+(e.done&&d.date!=p.date?+e.km||0:0)},0));
 const label=w=>w.label??w.phase??'';
-const planned=(p,d)=>{const x=S.log[p.id+d.date]||{},e=entry(p,d);return +(x.plan??(e.done?(d.km||e.km):e.km))||0};
+const planned=(p,d)=>+entry(p,d).km||0;
 const planTotal=(p,w)=>r1(w.days.reduce((a,d)=>a+(d.date==p.date?0:planned(p,d)),0));
 let view='week',cat='All';
 const stats=(p,w)=>`<div class="stat"><b>Planned: ${planTotal(p,w)} km</b><span>${total(p,w)} km done${w.days.some(d=>d.date==p.date)?' (race not counted)':''}</span></div>`;
@@ -106,8 +106,12 @@ function home(){const p=next(),i=nowWeek(p),w=p.weeks[i],d=w.days.find(d=>d.date
 <div class="one name">${esc(p.name)}</div><span class="pill">${esc(p.cat)}</span>
 <div class="wk"><div><small>Week ${i+1}</small><b>Planned: ${planTotal(p,w)} km</b><span>${total(p,w)} km done</span></div></div>${d?`<div class="today"><b>Today</b>${row(p,d)}</div>`:''}</div>`}
 const dm=s=>{const d=at(s);return d.getDate()+'/'+(d.getMonth()+1)};
-function overview(){const t=P.weeks.map(w=>planTotal(P,w)),max=Math.max(1,...t);
- return `<div class="list">${P.weeks.map((w,i)=>{const c=i&&t[i-1]?Math.round((t[i]-t[i-1])/t[i-1]*100):null;return `<button class="ov" data-week="${i}"><span><b>Week ${i+1}</b><small>(${dm(w.days[0].date)} - ${dm(w.days[6].date)})</small></span><span class="km"><b>${t[i]} km</b></span><em class="${c>10?'hi':''}">${c==null?'–':(c>0?'▲ ':c<0?'▼ ':'')+Math.abs(c)+'%'}</em><i style="width:${t[i]/max*100}%"></i></button>`}).join('')}</div><p>▲ more than the week before, ▼ deload. Orange means an increase over 10%. Race day is not counted.</p>`}
+let sw=null,swp=null;
+function overview(){const t=P.weeks.map(w=>planTotal(P,w)),n=t.length,top=Math.ceil(Math.max(40,...t)/40)*40,st=280/n,Y=k=>130-k/top*120,col=i=>i&&t[i-1]&&Math.round((t[i]-t[i-1])/t[i-1]*100)>10?'#e8892c':'var(--tint)';
+ if(swp!=P.id){swp=P.id;sw=nowWeek(P)}
+ const sc=sw&&t[sw-1]?Math.round((t[sw]-t[sw-1])/t[sw-1]*100):null,chart=`<div class="graph"><small>Week ${sw+1} (${dm(P.weeks[sw].days[0].date)} - ${dm(P.weeks[sw].days[6].date)})</small><strong>${t[sw]} km</strong><small>${sc==null?'':(sc>0?'▲ ':sc<0?'▼ ':'')+Math.abs(sc)+'% from the week before'}</small>
+ <svg viewBox="0 0 336 150">${[0,top/2,top].map(k=>`<path d="M4 ${Y(k)}H290" stroke="var(--line)"/><text x="298" y="${Y(k)+4}">${k} km</text>`).join('')}${t.map((k,i)=>{const x=6+i*st;return `<rect x="${x+st*.18}" y="${Y(k)}" width="${st*.64}" height="${130-Y(k)}" rx="${Math.min(4,st*.25)}" fill="${col(i)}" opacity="${i==sw?1:.55}"/>${i%Math.ceil(n/12)?'':`<text x="${x+st/2}" y="145" text-anchor="middle">${i+1}</text>`}<rect data-bar="${i}" x="${x}" y="0" width="${st}" height="150" fill="transparent"/>`}).join('')}</svg></div>`;
+ return chart+`<div class="list">${P.weeks.map((w,i)=>{const c=i&&t[i-1]?Math.round((t[i]-t[i-1])/t[i-1]*100):null;return `<button class="ov" data-week="${i}"><span><b>Week ${i+1}</b><small>(${dm(w.days[0].date)} - ${dm(w.days[6].date)})</small></span><span class="km"><b>${t[i]} km</b></span><em class="${c>10?'hi':''}">${c==null?'–':(c>0?'▲ ':c<0?'▼ ':'')+Math.abs(c)+'%'}</em></button>`}).join('')}</div><p>▲ more than the week before, ▼ deload. Orange means an increase over 10%. Race day is not counted.</p>`}
 function plan(){const w=P.weeks[W];
  return (back?'<header><button class="plain" data-go="races">‹ Races</button></header>':'')+`<header><h1 class="one">Training plan (${P.weeks.length} weeks)</h1></header><label class="pick"><span><b>${esc(P.name)}</b><small>${esc(P.cat)}</small></span>⌄<select id="race" aria-label="Choose race">${S.plans.map(p=>`<option value="${p.id}" ${p==P?'selected':''}>${esc(p.name)} - ${esc(p.cat)}</option>`).join('')}</select></label>`+
  (P.date<=today?`<button class="fin" data-finish="1">Finish time<b>${esc(P.finish||'Tap to add')}</b></button>`:'')+
@@ -146,7 +150,7 @@ function newPlan(){dialog('New race plan',field('name','Event name','','required
 function fuelBox(i){const s=S.fuel[i]||{t:'',x:''};dialog(i<0?'New section':'Edit section',field('t','Title',s.t,'required')+`<label>Category<select name="c">${CATS.map(c=>`<option ${c==catOf(s)?'selected':''}>${c}</option>`).join('')}</select></label>`+`<label>One item per line, like Banana: 25 g<textarea name="x" rows="8">${esc(s.x)}</textarea></label>`,[['save','Save','btn'],...(i<0?[]:[['del','Delete']])],(k,v)=>{if(k=='del'){S.fuel.splice(i,1);open={}}else if(i<0){open[S.fuel.length]=1;S.fuel.push(v)}else S.fuel[i]=v})}
 document.addEventListener('toggle',e=>{if(e.target.dataset.i!=null)open[e.target.dataset.i]=e.target.open},true);
 document.onchange=e=>{const t=e.target;if(t.id=='race'){P=S.plans.find(p=>p.id==t.value);W=nowWeek(P);draw()}if(t.id=='lb'){P.weeks[W].label=t.value.trim();save()}};
-$('#v').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.pt;if(i!=null){pt=+i;draw()}});
+$('#v').addEventListener('click',e=>{const bar=e.target.dataset&&e.target.dataset.bar;if(bar!=null){sw=+bar;draw()}const i=e.target.dataset&&e.target.dataset.pt;if(i!=null){pt=+i;draw()}});
 document.onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('dialog'))return;const a=b.dataset;
  if(a.go){tab=a.go;back=false;view='week';if(tab=='plan'){P=next();W=nowWeek(P)}draw();scrollTo(0,0)}
  if(a.week){W=+a.week;view='week';draw()}
